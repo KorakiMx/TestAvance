@@ -1,6 +1,6 @@
 namespace test.Data;
 
-
+//para manejar el contexto de la base de datos, creado por IA
 using Microsoft.EntityFrameworkCore;
 using test.Models;
 

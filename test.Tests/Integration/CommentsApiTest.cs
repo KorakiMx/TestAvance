@@ -1,4 +1,4 @@
-// Archivo: test.Tests/Integration/CommentsApiTests.cs
+// Creado por IA
 
 using System.Net;
 using System.Net.Http;
@@ -13,20 +13,20 @@ using Xunit;
 namespace test.Tests.Integration
 {
     public class CommentsApiTests :
-        IClassFixture<WebApplicationFactory<Program>>  // Program es tu entry-point
+        IClassFixture<WebApplicationFactory<Program>>  // punto de entrada
     {
         private readonly HttpClient _client;
 
         public CommentsApiTests(WebApplicationFactory<Program> factory)
         {
-            // levanta la API con tu configuración real (override de DB en memoria si quieres)
+            // levanta la API con tu configuración real 
             _client = factory.CreateClient();
         }
 
         [Fact]
         public async Task PostAndGetComments_FullFlow_Works()
         {
-            // 1) POST
+            // POST
             var dto = new { productId = 99, userId = 7, commentText = "Integración OK" };
             var postResponse = await _client.PostAsJsonAsync("/api/comments", dto);
 
@@ -41,7 +41,7 @@ namespace test.Tests.Integration
             new[] { "Positive", "Negative", "Neutral" }
                 .Should().Contain(created.Sentiment);
 
-            // 2) GET all
+            // GET all
             var getResponse = await _client.GetAsync("/api/comments");
             getResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 

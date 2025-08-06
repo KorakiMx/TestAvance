@@ -1,5 +1,5 @@
 namespace test.Models;
-
+//Clase del comentario, creacion propia
 public class Comment
 {
     public int Id { get; set; }

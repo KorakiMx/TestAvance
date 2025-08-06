@@ -9,7 +9,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Xunit;
 using test.Services;
 using test.Services.Dto;
-
+//Testeo del analizador de sentimientos en comentarios, creado por IA
 namespace test.Tests
 {
     public class SentimentAnalyzerTests

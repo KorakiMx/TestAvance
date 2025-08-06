@@ -9,21 +9,21 @@ using test.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
+
+//Servicios para el constructor de la base de datos SQL
 builder.Services.AddDbContext<ApplicationDbContext>(Options =>
     Options.UseSqlServer(
         builder.Configuration.GetConnectionString("Defaultconnection")
     ));
 
 
-// 1) Registrar cache en memoria
+//Registrar cache en memoria, esto se hizo por si hay mucho trafico en GPT entonces comparar si los comentarios anteriores son similares
+//usar el analisis anteriormente realizado y asi no tener que usar GPT
 builder.Services.AddMemoryCache();
 
-// 2) HttpClient con retry y circuit breaker
+//HttpClient con retry y circuit breaker, por si tarda en responder GPT esto vuelve a intentarlo varias veces, servicio generado por IA
 builder.Services.AddHttpClient<SentimentAnalyzer>()
     .AddPolicyHandler(HttpPolicyExtensions
         .HandleTransientHttpError()
@@ -39,7 +39,7 @@ builder.Services.AddHttpClient<SentimentAnalyzer>()
             durationOfBreak: TimeSpan.FromSeconds(30)
         ));
 
-// 3) Registrar SentimentAnalyzer (inyecta HttpClient e IMemoryCache)
+//Registrar SentimentAnalyzer (inyecta HttpClient e IMemoryCache)
 builder.Services.AddSingleton<SentimentAnalyzer>(sp =>
     new SentimentAnalyzer(
         sp.GetRequiredService<HttpClient>(),
@@ -70,4 +70,4 @@ app.MapGet("/", () => Results.Redirect("/api/comments"));
 
 app.Run();
 
-public partial class Program { }
+public partial class Program { } //Solo se hace publico para poder realizar las pruebas de .NET 

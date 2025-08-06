@@ -7,7 +7,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Memory;
 using test.Services.Dto;
+/*Analizador de sentimiento en los comentarios, originalmente se pidio que realizara una comparacion simple en base
+a palabras clave que indicarian cosas como que el comentario es positivo, negativo o neutral, sin embargo, pense que
+parte de mis responsabilidades dentro de la empresa seria implementar modelos, dedique un poco mas de tiempo para hacer eso
 
+Se uso la API de ChatGTP, en la documentacion viene como modificar el JSON "appsettings.json" para su uso*/
 namespace test.Services
 {
     /// <summary>
@@ -20,14 +24,14 @@ namespace test.Services
         private readonly IMemoryCache _cache;
         private readonly SemaphoreSlim _semaphore = new(10);
 
-        public SentimentAnalyzer(HttpClient http, string apiKey, IMemoryCache cache)
+        public SentimentAnalyzer(HttpClient http, string apiKey, IMemoryCache cache)//constructor
         {
             _http   = http;
             _apiKey = apiKey;
             _cache  = cache;
         }
 
-        public async Task<string> ClassifyAsync(string text)
+        public async Task<string> ClassifyAsync(string text) //Metodo creado por IA
         {
             var key = $"sentiment:{text}";
             if (_cache.TryGetValue(key, out string cached))
@@ -38,10 +42,10 @@ namespace test.Services
             {
                 var payload = new
                 {
-                    model = "gpt-3.5-turbo",
+                    model = "gpt-3.5-turbo", //modelo que se utilizara, puede ser otro pero usar el modelo 4 se me hizo un poco mas lento por le trafico
                     messages = new[]
                     {
-                        new { role = "user", content = $"Clasifica este texto como Positive, Negative o Neutral:\n\n\"{text}\"" }
+                        new { role = "user", content = $"Clasifica este texto como Positive, Negative o Neutral:\n\n\"{text}\"" } //peticion a chatgpt
                     }
                 };
 
@@ -60,7 +64,7 @@ namespace test.Services
                 _cache.Set(key, sentiment, TimeSpan.FromHours(1));
                 return sentiment;
             }
-            catch (HttpRequestException)
+            catch (HttpRequestException) //Esto es lo que se pidio en la prueba tecnica originalmente, en caso de que haya mucho trafico y ChatGPT tarde demaciado en aceptar la peticion.
             {
                 // Fallback básico por palabras clave
                 var lower = (text ?? string.Empty).ToLower();
